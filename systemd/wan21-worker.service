@@ -1,0 +1,24 @@
+[Unit]
+Description=Wan 2.1 T2V 1.3B Worker (RTX 3060 / cuda:1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Edit these three paths for your install:
+WorkingDirectory=%h/wan21-worker
+EnvironmentFile=%h/wan21-worker/.env
+ExecStart=%h/.venv/bin/python -u %h/wan21-worker/wan21-worker.py
+
+Restart=always
+RestartSec=5
+# Give an in-flight job a chance to finish on shutdown.
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wan21-worker
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,101 @@
+{
+  "1": {
+    "class_type": "WanVideoModelLoader",
+    "_meta": { "title": "Wan 2.1 T2V 1.3B (DiT)" },
+    "inputs": {
+      "model": "wan2.1_t2v_1.3B_bf16.safetensors",
+      "base_precision": "bf16",
+      "quantization": "disabled",
+      "load_device": "main_device",
+      "attention_mode": "sdpa"
+    }
+  },
+  "2": {
+    "class_type": "WanVideoVAELoader",
+    "_meta": { "title": "Wan 2.1 VAE" },
+    "inputs": {
+      "model_name": "Wan2.1_VAE.safetensors",
+      "precision": "bf16"
+    }
+  },
+  "3": {
+    "class_type": "LoadWanVideoT5TextEncoder",
+    "_meta": { "title": "T5 (UMT5-XXL)" },
+    "inputs": {
+      "model_name": "umt5-xxl-enc-bf16.safetensors",
+      "precision": "bf16",
+      "load_device": "offload_device",
+      "quantization": "disabled"
+    }
+  },
+  "4": {
+    "class_type": "WanVideoTextEncode",
+    "_meta": { "title": "Encode prompts" },
+    "inputs": {
+      "positive_prompt": "PLACEHOLDER_POSITIVE_PROMPT",
+      "negative_prompt": "blurry, distorted, low quality, watermark, text, jittery, shaky, oversaturated, static, deformed, extra fingers, malformed limbs, ugly",
+      "t5": ["3", 0],
+      "force_offload": true,
+      "device": "gpu"
+    }
+  },
+  "5": {
+    "class_type": "WanVideoEmptyEmbeds",
+    "_meta": { "title": "Empty image embeds (T2V)" },
+    "inputs": {
+      "width": 832,
+      "height": 480,
+      "num_frames": 81
+    }
+  },
+  "6": {
+    "class_type": "WanVideoSampler",
+    "_meta": { "title": "Sample" },
+    "inputs": {
+      "model": ["1", 0],
+      "image_embeds": ["5", 0],
+      "text_embeds": ["4", 0],
+      "steps": 30,
+      "cfg": 6.0,
+      "shift": 5.0,
+      "seed": 0,
+      "force_offload": true,
+      "scheduler": "unipc",
+      "riflex_freq_index": 0,
+      "denoise_strength": 1.0,
+      "batched_cfg": false,
+      "rope_function": "comfy"
+    }
+  },
+  "7": {
+    "class_type": "WanVideoDecode",
+    "_meta": { "title": "VAE decode" },
+    "inputs": {
+      "vae": ["2", 0],
+      "samples": ["6", 0],
+      "enable_vae_tiling": false,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128,
+      "normalization": "default"
+    }
+  },
+  "8": {
+    "class_type": "VHS_VideoCombine",
+    "_meta": { "title": "Encode mp4" },
+    "inputs": {
+      "images": ["7", 0],
+      "frame_rate": 16,
+      "loop_count": 0,
+      "filename_prefix": "wan21_t2v_1_3B",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": true
+    }
+  }
+}
